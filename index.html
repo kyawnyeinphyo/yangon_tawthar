@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="my"><head><meta charset="utf-8"><title>တောသားဖမ်းပွဲ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0a2f38">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='14' cy='13' r='10' fill='%23fff8e4' stroke='%23ffb81c' stroke-width='3'/><path d='M21 20l9 10' stroke='%23d3202f' stroke-width='4' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="/src/game.css"></head>
+<body data-ph="load"><canvas id="cv"></canvas>
+<div id="marks" aria-hidden="true"></div>
+<div id="hud">
+  <div id="meter"><b>မြို့စည်းကမ်း</b><div class="bar"><i></i></div><span id="mv"></span></div>
+  <div id="stat"><span><small>ဖမ်းမိ</small><b id="ct">၀</b></span><span><small>လွယ်အိတ်</small><b id="bg">၀/၁၀</b></span><span><small>အချိန်</small><b id="tm"></b></span></div>
+  <div id="combo"></div><p id="tip" aria-live="polite"></p>
+  <button id="bPause" aria-label="ခဏနား">II</button>
+</div>
+<div id="touch"><div id="stickArea"></div><div id="look"></div><div id="stick"><i></i></div><button id="bFire">အုပ်</button></div>
+<div id="fade"></div>
+<section id="panel" role="dialog" aria-live="polite"></section>
+<script type="module" src="/src/game.js"></script></body></html>

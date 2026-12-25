@@ -1,0 +1,60 @@
+import * as THREE from 'three';
+import {V,rr,pick,reseed,Batch,clay} from './kit.js';
+import {SHWE,ll,inPoly,local} from './mapdata.js';
+import {ngon,roll,flameG,petalG,place,hti,smallStupa,spire,gable,chinthe,buildSule} from './sule.js';
+const TAU=Math.PI*2,G='#ffa91c',G2='#ffc647',G3='#c47a0a',RED='#8d1a12',WHITE='#f7f1e4';
+const H=14,A=95,B=135,C=152;
+export function shweY(x,z){const dx=Math.abs(x-SHWE[0]),dz=Math.abs(z-SHWE[1]),m=Math.max(dx,dz),p=Math.min(dx,dz);if(m>=C)return 0;if(m<=A)return H;if(p<6)return H*(C-m)/(C-A);return Math.max(0,Math.min(H,H*(B-m)/(B-A)))}
+export const SHWE_POST=Array.from({length:8},(_,i)=>{const a=i*TAU/8+TAU/16;return[SHWE[0]+Math.sin(a)*62,SHWE[1]+Math.cos(a)*62,a]});
+export function buildShwedagon(lit){reseed(31);const O=new THREE.Group(),g=new Batch(),s=new Batch(),dk=new Batch(),lamp=new Batch(),[cx,cz]=SHWE;
+  // hill and marble platform
+  const sq=(a,b,y0,y1,c)=>{for(let i=0;i<4;i++){const t=i*Math.PI/2,R=(x,y,z)=>[cx+Math.cos(t)*x+Math.sin(t)*z,y,cz-Math.sin(t)*x+Math.cos(t)*z],n=V(0,b-a,y0-y1===0?0:y1-y0).normalize();const N=[Math.sin(t)*n.z,n.y,Math.cos(t)*n.z];s.quad(R(-b,y0,b),R(b,y0,b),R(a,y1,a),R(-a,y1,a),N,c)}};
+  sq(A+1,B,0,H,'#4d8a2f');sq(A+1,A+1.01,H-1.6,H+.02,'#efe6d6');const top=(h,y,c)=>s.quad([cx-h,y,cz+h],[cx+h,y,cz+h],[cx+h,y,cz-h],[cx-h,y,cz-h],[0,1,0],c);top(A+1,H,'#efe9dc');
+  for(let i=-9;i<=9;i++)for(const v of[0,1]){const e=i*10;s.box(cx+(v?e:0),H+.01,cz+(v?0:e),v?.18:190,.02,v?190:.18,'#c9c2b4')}
+  // balustrade with little spires
+  for(let i=0;i<4;i++){const t=i*Math.PI/2;for(let k=-23;k<=23;k++){const u=k*4;if(Math.abs(u)<8)continue;const x=cx+Math.cos(t)*u+Math.sin(t)*A,z=cz-Math.sin(t)*u+Math.cos(t)*A;s.box(x,H+.6,z,.5,1.2,.5,WHITE);g.at(flameG,x,H+1.2,z,G2,0,t,0,.7);s.box(x+Math.cos(t)*2,H+.75,z-Math.sin(t)*2,3.6,.22,.22,'#ffffff',t)}}
+  // four covered stairways
+  for(let i=0;i<4;i++){const t=i*Math.PI/2,L=new Batch(),LG=new Batch(),n=38;for(let k=0;k<n;k++){const u=(k+.5)/n,z=A+(C-A)*(1-u),y=H*u;L.box(0,y/2,z,12,y+.02,(C-A)/n+.02,k%2?'#efe6d6':'#e2d6c0')}
+    for(let k=0;k<8;k++){const u=(k+.5)/8,z=C-(C-A)*u,y=H*u;for(const x of[-5.7,5.7]){LG.at(new THREE.CylinderGeometry(.32,.36,5.6,10),x,y+2.6,z,k%2?G:'#b3261c');LG.at(new THREE.TorusGeometry(.38,.08,5,12),x,y+4.9,z,G2,Math.PI/2)}L.box(0,y+5.7,z,13.6,.35,7.4,'#7f1711');LG.box(0,y+5.55,z,13.9,.16,7.6,G2);
+      const S2=new Batch(),W2=new Batch();W2.box(0,0,0,8,.8,4.6,RED);spire(S2,W2,12.4,7.2,.4,2,k===0?1.1:.45);place(LG,S2,0,y+5.8,z,0);place(L,W2,0,y+5.8,z,0)}
+    gable(LG,L,14,4.4,5.4,C+1.6,3);for(const e of[-1,1]){L.box(e*6.1,H*.35,(A+C)/2,.3,.4,.3,WHITE);chinthe(L,e*10,C+3,0)}
+    const c2=new Batch();for(const e of[-1,1]){const q=new Batch();chinthe(q,0,0,0);place(c2,q,e*10,0,C+6,0,2.6)}place(L,c2,0,0,0,0);place(s,L,cx,0,cz,t);place(g,LG,cx,0,cz,t)}
+  // plinth with sixty-four stupas
+  const Y=H;ngon(s,[[66,Y],[66,Y+1.2],[64,Y+1.2]],4,cx,cz,WHITE);ngon(g,[[64,Y+1.2],[64,Y+4.2],[63,Y+4.8],[60,Y+5]],4,cx,cz,G);
+  for(let i=0;i<4;i++)for(let k=0;k<=15;k++){const t=i*Math.PI/2+0,u=(k/15-.5)*86,x=cx+Math.cos(t)*u+Math.sin(t)*42.5,z=cz-Math.sin(t)*u+Math.cos(t)*42.5;if(k===15)continue;smallStupa(g,s,dk,x,Y+4.6,z,k%5===0?1.5:.95)}
+  let P=[[52,Y+5]];for(let i=0;i<7;i++){const r=38-i*2.6,y=Y+6+i*1.7;P.push([r+.5,y-.6],[r+.5,y]);roll(P,r,y,.55,5);P.push([r-.2,y+1.2])}ngon(g,P.map((p,i)=>i?p:[39.5,Y+5]),8,cx,cz,G);
+  const lathe=(pts,c,n=64)=>{const q=pts.map(p=>new THREE.Vector2(p[0],p[1]));g.at(new THREE.LatheGeometry(q,n),cx,0,cz,c)};
+  let y=Y+18;P=[];for(let i=0;i<5;i++)roll(P,21.4-i*1.1,y+i*1.0,.42,5);lathe(P,G2);y+=5;P=[];for(let i=0;i<=24;i++){const t=i/24;P.push([16.6*(1-t*.42-.16*t*t*t)+2.6*Math.max(0,1-t*7)**2,y+t*19])}lathe(P,G);
+  for(const t of[.08,.52,.56]){const r=16.6*(1-t*.42-.16*t*t*t)+.05;P=[];roll(P,r-.1,y+t*19,.32,5);lathe(P,G2);for(let k=0;k<48;k++){const a=k/48*TAU;g.at(petalG,cx+Math.sin(a)*(r+.2),y+t*19-.5,cz+Math.cos(a)*(r+.2),G2,0,a,0,.75)}}
+  for(let k=0;k<16;k++){const a=k/16*TAU,r=13.2;g.at(flameG,cx+Math.sin(a)*r,y+7.2,cz+Math.cos(a)*r,G2,-.28,a,0,2.4)}
+  y+=19;P=[];for(let i=0;i<7;i++)roll(P,6.9-i*.62,y+i*1.25,.52,5);lathe(P,G);y+=9;for(let q=0;q<2;q++){for(let k=0;k<20;k++){const a=k/20*TAU,r=3.6-q*.25;g.at(petalG,cx+Math.sin(a)*r,y+1.0+q*2.3,cz+Math.cos(a)*r,G2,q?.2:Math.PI-.2,a,0,1.15)}P=[];roll(P,3.3-q*.2,y+q*2.3,.35,5);lathe(P,G2)}
+  y+=4.6;P=[];for(let i=0;i<=18;i++){const t=i/18;P.push([2.7+.75*Math.sin(t*2.4)-2.0*t*t,y+t*13])}lathe(P,G2,32);hti(g,dk,cx,y+12,cz,1.9,true);
+  // four great prayer halls and a ring of pavilions
+  for(let i=0;i<4;i++){const t=i*Math.PI/2,L=new Batch(),LG=new Batch(),z=60;L.box(0,H+.4,z,19,.8,14,WHITE);for(const x of[-8,-4.2,4.2,8])for(const d of[-6,0,6]){LG.at(new THREE.CylinderGeometry(.4,.46,7,12),x,H+4,z+d,G);LG.at(new THREE.TorusGeometry(.5,.12,5,14),x,H+6.9,z+d,'#c0261c',Math.PI/2)}L.box(0,H+4,z-5.6,8,6.4,.6,'#5a0f0a');lamp.box(0,H+3.2,z-5.2,4.6,4.2,.1,'#ffcf73');
+    LG.box(0,H+7.6,z,20,.4,15,G2);gable(LG,L,19,4.6,H+7.7,z+7.4,3.6);const S2=new Batch(),W2=new Batch();W2.box(0,1,0,12,2,8,RED);spire(S2,W2,17,12,1.6,6,1.5);place(LG,S2,0,H+7.4,z,0);place(L,W2,0,H+7.4,z,0);place(s,L,cx,0,cz,t);place(g,LG,cx,0,cz,t);const q=new Batch();place(q,lamp,0,0,0,0);lamp.p=[];lamp.n=[];lamp.c=[];(O.q||(O.q=[])).push([q,t])}
+  for(const[q,t]of O.q)place(lamp,q,cx,0,cz,t);delete O.q;
+  for(let i=0;i<20;i++){const a=(i+.5)*TAU/20,r=i%2?81:84,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(Math.abs(x-cx)<9||Math.abs(z-cz)<9)continue;const S2=new Batch(),W2=new Batch();W2.box(0,.3,0,6.6,.6,6.6,WHITE);for(const u of[-2.6,2.6])for(const v of[-2.6,2.6])S2.at(new THREE.CylinderGeometry(.22,.26,4.4,10),u,2.6,v,G);W2.box(0,2.4,-.2,2.2,3.4,1.8,'#7f1711');spire(S2,W2,7,7,4.8,4+i%2,.8);place(g,S2,x,H,z,a);place(s,W2,x,H,z,a)}
+  // planetary posts: marble basin and shrine for each day of birth
+  SHWE_POST.forEach(([x,z,a])=>{const L=new Batch();L.at(new THREE.CylinderGeometry(1.5,1.7,.8,8),0,.4,0,WHITE);L.at(new THREE.CylinderGeometry(.55,.4,1,16),0,1.2,0,'#ffffff');L.at(new THREE.CylinderGeometry(.85,.5,.35,20),0,1.75,0,'#ffffff');L.at(new THREE.CylinderGeometry(.78,.78,.04,20),0,1.91,0,'#7fdcff');const M=new Batch();for(let k=0;k<9;k++)M.at(petalG,Math.sin(k*.7)*.8,1.62,Math.cos(k*.7)*.8,G2,0,k*.7,0,.22);M.at(new THREE.LatheGeometry([[.5,0],[.42,.5],[.26,1],[.2,1.5],[.08,2.1],[0,2.4]].map(p=>new THREE.Vector2(...p)),12),0,1.9,-1.7,G);L.box(0,1,-1.7,1.6,2,1.4,WHITE);place(s,L,x,H,z,a);place(g,M,x,H,z,a)});
+  for(let i=0;i<40;i++){const a=i/40*TAU;lamp.at(new THREE.SphereGeometry(.35,8,6),cx+Math.sin(a)*50,H+6,cz+Math.cos(a)*50,'#ffe9a8')}
+  // greenery on the hill
+  const t=new Batch();for(let i=0;i<150;i++){const e=pick([0,1,2,3])*Math.PI/2,u=rr(-125,125),m=rr(A+7,B+8);if(Math.abs(u)<13||Math.abs(u)>m)continue;const x=cx+Math.cos(e)*u+Math.sin(e)*m,z=cz-Math.sin(e)*u+Math.cos(e)*m,h=shweY(x,z),S=rr(.8,1.4);t.limb(V(x,h,z),V(x,h+3*S,z),.3,.2,'#5b3a24',5);for(let k=0;k<4;k++)t.at(new THREE.IcosahedronGeometry(1.9*S,1),x+Math.cos(k*1.6)*1.3*S,h+(4+(k?0:1.1))*S,z+Math.sin(k*1.6)*1.3*S,pick(['#2f7d2e','#418f36','#559f38']),k,k,0,[1,.8,1])}
+  const gold=clay({roughness:.24,metalness:.86,envMapIntensity:.5,emissive:0xff8a10,emissiveIntensity:.05},.12,'prop');gold.envMap=buildSule.env;lit.push([gold,.24,.05]);
+  const soft=m=>{const p=m.onBeforeCompile;m.onBeforeCompile=q=>{p.call(m,q);q.fragmentShader=q.fragmentShader.replace('#include <fog_fragment>','#include <fog_fragment>'.replace('#include <fog_fragment>','float ff=smoothstep(fogNear,fogFar*2.6,vFogDepth)*.80;gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);'))};m.customProgramCacheKey=()=>'far'+m.metalness;return m};
+  O.add(g.mesh(soft(gold)),s.mesh(soft(clay({roughness:.7},.12,'prop'))));const near=new THREE.Group();near.add(dk.mesh(clay({roughness:.4,metalness:.5},.2)),t.mesh(clay({roughness:.85},.1,'prop')));const lm=clay({emissive:0xffb84a,emissiveIntensity:.3},0);lit.push([lm,3,.3]);near.add(lamp.mesh(lm,false));O.add(near);O.near=near;return O}
+export const SHWE_RECTS=[{x:SHWE[0],z:SHWE[1],ry:0,w:93,d:93,h:200},...[0,1,2,3].map(i=>{const t=i*Math.PI/2;return{x:SHWE[0]+Math.sin(t)*54.4,z:SHWE[1]+Math.cos(t)*54.4,ry:t,w:9,d:1.6,h:99}})];
+// Karaweik: twin golden birds carrying a palace on Kandawgyi
+export function buildKaraweik(M,lit){const lake=M.water.find(w=>w.n.includes('Kandawgyi'));if(!lake)return null;const shore=(x,z)=>{let m=1e9,o=null;const q=lake.q;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),X=a[0]+t*dx,Z=a[1]+t*dz,d=Math.hypot(x-X,z-Z);if(d<m){m=d;o=[X,Z,d]}}return o};
+  const[tx,tz]=ll(16.7955,96.1668);let best=null,bc=1e9;for(let i=-14;i<=14;i++)for(let j=-14;j<=14;j++){const x=tx+i*12,z=tz+j*12;if(!inPoly(x,z,lake.q))continue;const s=shore(x,z);if(s[2]<36||s[2]>60)continue;const c=Math.hypot(x-tx,z-tz);if(c<bc){bc=c;best=[x,z,s]}}if(!best)return null;
+  const[x,z,s]=best,dx=s[0]-x,dz=s[1]-z,L=s[2],ry=Math.atan2(dx,dz),b=new Batch(),g=new Batch(),lamp=new Batch();
+  b.box(0,.35,0,44,.7,30,'#8a4a22');b.box(0,.75,0,44.6,.14,30.6,'#ffd35a');for(const e of[-1,1]){b.at(new THREE.SphereGeometry(7,20,14),e*10,1.4,1,'#d8a02a',0,0,0,[.85,.62,1.9]);for(let k=0;k<9;k++){const u=k/8,p=V(e*10,3+u*9+Math.sin(u*3)*.6,12+Math.sin(u*2.6)*3.2),r=2.1-u*1.1;g.at(new THREE.SphereGeometry(r,12,9),p.x,p.y,p.z,k%2?G:G2)}
+    g.at(new THREE.SphereGeometry(1.9,14,10),e*10,13,14.2,G2);g.at(new THREE.ConeGeometry(.9,2.8,8),e*10,12.8,16.6,'#d8391f',Math.PI/2);for(const q of[-1,1])b.at(new THREE.SphereGeometry(.34,8,6),e*10+q*1.55,13.5,15,'#141414');for(let k=0;k<5;k++)g.at(flameG,e*10,14.4+k*.1,14.6-k*.7,G2,-.4-k*.2,0,0,2-k*.2);for(let k=0;k<14;k++)g.at(flameG,e*(10+5.7),2+Math.sin(k*.24)*2.2,10-k*1.7,k%2?G:G2,0,e*Math.PI/2,0,2.2);for(let k=0;k<6;k++)g.at(flameG,e*10+(k-2.5)*1.3,3,-12.4,G2,-.5,0,0,3.4)}
+  b.box(0,4.4,-1,27,6.2,18,'#7f1711');b.box(0,7.7,-1,29.6,.5,20,'#ffd35a');for(let i=0;i<9;i++)for(const q of[-1,1]){g.at(new THREE.CylinderGeometry(.35,.4,6.2,10),-12.8+i*3.2,4.2,-1+q*9.4,G);if(i<8){lamp.box(-11.2+i*3.2,4.2,-1+q*9.06,1.7,3.4,.1,'#ffcf73')}}
+  const S2=new Batch(),W2=new Batch();spire(S2,W2,28,19,0,3,.01);place(g,S2,0,7.9,-1,0);place(b,W2,0,7.9,-1,0);const S3=new Batch(),W3=new Batch();W3.box(0,1,0,9,3,9,RED);spire(S3,W3,12,12,2,7,1.6);place(g,S3,0,11.4,-1,0);place(b,W3,0,11.4,-1,0);for(const e of[-1,1]){const a=new Batch(),c=new Batch();spire(a,c,7.4,7.4,0,5,.9);place(g,a,e*10.5,8,-1,0);place(b,c,e*10.5,8,-1,0)}
+  // causeway from the shore
+  const o=new THREE.Group(),D=L-13;b.box(0,.35,15+D/2,5,.3,D+8,'#c9a878');for(const e of[-1,1])for(let k=0;k<=D/3+2;k++){b.box(e*2.4,1,14+k*3,.16,1.2,.16,'#fff');b.box(e*2.4,1.5,15.5+k*3,.08,.08,3,'#ffd35a')}
+  const gold=clay({roughness:.24,metalness:.86,envMapIntensity:.5,emissive:0xff8a10,emissiveIntensity:.05},.12,'prop');gold.envMap=buildSule.env;lit.push([gold,.24,.05]);const lm=clay({emissive:0xffb84a,emissiveIntensity:.3},0);lit.push([lm,2.6,.3]);o.add(b.mesh(clay({roughness:.6},.14,'prop')),g.mesh(gold),lamp.mesh(lm,false));o.position.set(x,0,z);o.rotation.y=ry;
+  const bl=(u,v)=>{const c=Math.cos(ry),n=Math.sin(ry);return[x+u*c+v*n,z-u*n+v*c]},bc2=bl(0,14+(D+8)/2),bridge={x:bc2[0],z:bc2[1],ry,w:4.6,d:D+10},deck={x,z,ry,w:43,d:30},solid={x:bl(0,-1)[0],z:bl(0,-1)[1],ry,w:27.5,d:18.5,h:30};
+  const inn=(r,px,pz)=>{const[a,c]=local(r,px,pz);return[Math.abs(a)-r.w/2,Math.abs(c)-r.d/2,a,c]};
+  return{o,bridge:{...bridge},x,z,deck,solid,shore:s,y:(px,pz)=>{const[a,c]=local({x,z,ry},px,pz);return c<15.3?.82:c>D+15?Math.max(0,.5*(1-(c-D-15)/4)):.5},
+    clamp(p,r){if(!inPoly(p.x,p.z,lake.q))return;const a=inn(bridge,p.x,p.z),d=inn(deck,p.x,p.z);if(a[0]<-r&&a[1]<0||d[0]<-r&&d[1]<-r)return;const fix=(q,R)=>{const u=Math.max(-R.w/2+r,Math.min(R.w/2-r,q[2])),v=Math.max(-R.d/2+r,Math.min(R.d/2-r,q[3])),c=Math.cos(ry),n=Math.sin(ry);return[R.x+u*c+v*n,R.z-u*n+v*c]};const f=fix(a,bridge),h=fix(d,deck),t=Math.hypot(f[0]-p.x,f[1]-p.z)<Math.hypot(h[0]-p.x,h[1]-p.z)?f:h;p.x=t[0];p.z=t[1]}}}
