@@ -5,7 +5,7 @@ export const SULE=[5,6.6],SHWE=[-960,-2650];
 const pts=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i]/10,a[i+1]/10]);return o};
 export const area=q=>{let a=0;for(let i=0;i<q.length;i++){const p=q[(i+q.length-1)%q.length];a+=p[0]*q[i][1]-q[i][0]*p[1]}return a/2};
 export const inPoly=(x,z,q)=>{let r=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[i],b=q[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
-class Hash{constructor(s){this.s=s;this.m=new Map()}k(i,j){return i*100003+j}
+export class Hash{constructor(s){this.s=s;this.m=new Map()}k(i,j){return i*100003+j}
   add(x0,z0,x1,z1,v){const s=this.s;for(let i=Math.floor(x0/s);i<=Math.floor(x1/s);i++)for(let j=Math.floor(z0/s);j<=Math.floor(z1/s);j++){const k=this.k(i,j);let a=this.m.get(k);if(!a)this.m.set(k,a=[]);a.push(v)}}
   at(x,z){return this.m.get(this.k(Math.floor(x/this.s),Math.floor(z/this.s)))||NONE}}
 const NONE=[];
@@ -19,6 +19,8 @@ export class MapData{constructor(json){
   inPark(x,z){for(const a of this.parks)if(x>a.x0&&x<a.x1&&z>a.z0&&z<a.z1&&inPoly(x,z,a.q))return a;return null}
   // distance past the kerb: negative on tarmac. exact within ~9 m, else 9
   dist(x,z){let m=9;for(const s of this.rh.at(x,z)){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-s.a[0]-t*dx,z-s.a[1]-t*dz)-s.w/2)}return m}
+  // height of what you stand on: pavement, or tarmac as world.worker.js lays it, with a short ramp at the kerb
+  top(x,z){let y=.03;for(const s of this.rh.at(x,z)){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1))),d=Math.hypot(x-s.a[0]-t*dx,z-s.a[1]-t*dz)-s.w/2;if(d<.3)y=Math.max(y,.03+(.03+s.w*.004)*Math.min(1,(.3-d)/.3))}return y}
   near(x,z,minW=0,R=1){let m=1e9,o=null;const S=32,ci=Math.floor(x/S),cj=Math.floor(z/S);for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++)for(const s of this.rh.m.get(this.rh.k(ci+i,cj+j))||NONE){if(s.w<minW)continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1))),px=s.a[0]+t*dx,pz=s.a[1]+t*dz,d=Math.hypot(x-px,z-pz);if(d<m){m=d;o={s,t,x:px,z:pz,d,ux:dx/(s.L||1),uz:dz/(s.L||1)}}}return o}
   // choose a clear roadside plot for a W x D pavilion, front (+z local) to the road
   plot(x,z,W,D,minW=11){let best=null,bc=1e9;const n=this.near(x,z,minW,9);if(!n)return null;const seen=new Set();for(const r of[n.s.r,...this.roads.filter(r=>r.w>=minW&&r.p.some(p=>Math.hypot(p[0]-x,p[1]-z)<260))]){if(seen.has(r))continue;seen.add(r);for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<W*.7)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;for(let s=W*.4;s<=L-W*.35;s+=6)for(const sd of[-1,1]){const px=a[0]+ux*s,pz=a[1]+uz*s,c=Math.hypot(px-x,pz-z);if(c>=bc||c>320)continue;const off=r.w/2+3.2+D/2,cx=px-uz*sd*off,cz=pz+ux*sd*off;let ok=true;for(let u=-1;u<=1&&ok;u+=.25)for(const v of[-1,0,.92]){const X=cx+ux*u*W/2-uz*sd*v*D/2*-1*-1,Z=cz+uz*u*W/2+ux*sd*v*D/2*-1*-1;if(this.dist(X,Z)<(v===.92?1:1.6)||this.inWater(X,Z)){ok=false;break}}if(!ok)continue;bc=c;best={x:cx,z:cz,ry:Math.atan2(uz*sd,-ux*sd),rx:px,rz:pz,ux,uz,rw:r.w,road:this.names[r.n]}}}}return best}
